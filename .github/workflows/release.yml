@@ -187,20 +187,30 @@ jobs:
             echo "prerelease=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # Tags read {Package}-v{version}. The check also accepts the legacy
-      # bare v{version} tags, so JDeck 1.1.0 and older never republish.
+      # Tags read {Package}-v{version}. The legacy bare v{version} tags
+      # belong to JDeck alone, so only the JDeck leg accepts them; a bare
+      # v1.0.0 must never block the first JDeck.Xml 1.0.0 release.
       - name: Check if tag exists
         id: check_tag
         env:
           PACKAGE: ${{ matrix.package }}
           VERSION: ${{ steps.extract.outputs.version }}
         run: |
-          if git rev-parse "$PACKAGE-v$VERSION" >/dev/null 2>&1 || git rev-parse "v$VERSION" >/dev/null 2>&1; then
-            echo "Tag for $PACKAGE $VERSION already exists."
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
+          exists=false
+
+          if git rev-parse "$PACKAGE-v$VERSION" >/dev/null 2>&1; then
+            exists=true
           fi
+
+          if [ "$PACKAGE" = "JDeck" ] && git rev-parse "v$VERSION" >/dev/null 2>&1; then
+            exists=true
+          fi
+
+          if [ "$exists" = "true" ]; then
+            echo "Tag for $PACKAGE $VERSION already exists."
+          fi
+
+          echo "exists=$exists" >> "$GITHUB_OUTPUT"
 
       - name: Setup .NET
         if: steps.check_tag.outputs.exists == 'false'
