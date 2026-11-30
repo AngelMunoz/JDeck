@@ -1,10 +1,19 @@
+(**
+---
+title: Decoding Guide
+category: JSON
+categoryindex: 1
+index: 1
+---
+*)
+
 (** # Decoding Guide
 
 When you use <abbr title="System.Text.Json">STJ</abbr> to deserialize JSON, you would likely expect to Just call
 *)
 
 (***hide***)
-#r "../JDeck/bin/Release/netstandard2.0/JDeck.dll"
+#r "../src/JDeck.Json/bin/Release/net10.0/JDeck.dll"
 
 open System.Text.Json
 open System.Text.Json.Serialization

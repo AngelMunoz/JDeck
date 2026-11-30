@@ -1,6 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>netstandard2.0;net8.0;net9.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
+    <PackageId>JDeck.Xml</PackageId>
+    <RootNamespace>JDeck.Xml</RootNamespace>
+    <AssemblyName>JDeck.Xml</AssemblyName>
+    <ChangelogFile>$(MSBuildThisFileDirectory)CHANGELOG.md</ChangelogFile>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Library.fsi" />
@@ -11,8 +15,8 @@
     <Compile Include="Serialization.fs" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Update="FSharp.Core" Version="9.0.100" />
-    <PackageReference Condition="'$(TargetFramework)' == 'netstandard2.0'" Include="System.Text.Json" Version="9.0.0" />
+    <PackageReference Include="XmlEssentials" Version="1.0.0" />
+    <PackageReference Update="FSharp.Core" Version="10.0.100" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Ionide.KeepAChangelog.Tasks" Version="0.3.3" PrivateAssets="all" />

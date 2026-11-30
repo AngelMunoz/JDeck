@@ -256,9 +256,16 @@ module Decode =
     val dateTimeExact: format: string -> Decoder<DateTime>
     val dateTimeOffsetExact: format: string -> Decoder<DateTimeOffset>
     val timeSpanExact: format: string -> Decoder<TimeSpan>
-    val dateTimeExactWith: format: string -> provider: IFormatProvider -> style: Globalization.DateTimeStyles -> Decoder<DateTime>
-    val dateTimeOffsetExactWith: format: string -> provider: IFormatProvider -> style: Globalization.DateTimeStyles -> Decoder<DateTimeOffset>
-    val timeSpanExactWith: format: string -> provider: IFormatProvider -> style: Globalization.TimeSpanStyles -> Decoder<TimeSpan>
+
+    val dateTimeExactWith:
+      format: string -> provider: IFormatProvider -> style: Globalization.DateTimeStyles -> Decoder<DateTime>
+
+    val dateTimeOffsetExactWith:
+      format: string -> provider: IFormatProvider -> style: Globalization.DateTimeStyles -> Decoder<DateTimeOffset>
+
+    val timeSpanExactWith:
+      format: string -> provider: IFormatProvider -> style: Globalization.TimeSpanStyles -> Decoder<TimeSpan>
+
     val map<'TValue> : Decoder<'TValue> -> Decoder<Map<string, 'TValue>>
     val dict<'TValue> : Decoder<'TValue> -> Decoder<System.Collections.Generic.Dictionary<string, 'TValue>>
 
@@ -443,9 +450,19 @@ module Decode =
     val dateTimeExact: format: string -> Decoder<DateTime option>
     val dateTimeOffsetExact: format: string -> Decoder<DateTimeOffset option>
     val timeSpanExact: format: string -> Decoder<TimeSpan option>
-    val dateTimeExactWith: format: string -> provider: IFormatProvider -> style: Globalization.DateTimeStyles -> Decoder<DateTime option>
-    val dateTimeOffsetExactWith: format: string -> provider: IFormatProvider -> style: Globalization.DateTimeStyles -> Decoder<DateTimeOffset option>
-    val timeSpanExactWith: format: string -> provider: IFormatProvider -> style: Globalization.TimeSpanStyles -> Decoder<TimeSpan option>
+
+    val dateTimeExactWith:
+      format: string -> provider: IFormatProvider -> style: Globalization.DateTimeStyles -> Decoder<DateTime option>
+
+    val dateTimeOffsetExactWith:
+      format: string ->
+      provider: IFormatProvider ->
+      style: Globalization.DateTimeStyles ->
+        Decoder<DateTimeOffset option>
+
+    val timeSpanExactWith:
+      format: string -> provider: IFormatProvider -> style: Globalization.TimeSpanStyles -> Decoder<TimeSpan option>
+
     val map<'TValue> : Decoder<'TValue> -> Decoder<Map<string, 'TValue> option>
     val dict<'TValue> : Decoder<'TValue> -> Decoder<System.Collections.Generic.Dictionary<string, 'TValue> option>
 
@@ -663,9 +680,19 @@ module Decode =
     val dateTimeExact: format: string -> Decoder<DateTime voption>
     val dateTimeOffsetExact: format: string -> Decoder<DateTimeOffset voption>
     val timeSpanExact: format: string -> Decoder<TimeSpan voption>
-    val dateTimeExactWith: format: string -> provider: IFormatProvider -> style: Globalization.DateTimeStyles -> Decoder<DateTime voption>
-    val dateTimeOffsetExactWith: format: string -> provider: IFormatProvider -> style: Globalization.DateTimeStyles -> Decoder<DateTimeOffset voption>
-    val timeSpanExactWith: format: string -> provider: IFormatProvider -> style: Globalization.TimeSpanStyles -> Decoder<TimeSpan voption>
+
+    val dateTimeExactWith:
+      format: string -> provider: IFormatProvider -> style: Globalization.DateTimeStyles -> Decoder<DateTime voption>
+
+    val dateTimeOffsetExactWith:
+      format: string ->
+      provider: IFormatProvider ->
+      style: Globalization.DateTimeStyles ->
+        Decoder<DateTimeOffset voption>
+
+    val timeSpanExactWith:
+      format: string -> provider: IFormatProvider -> style: Globalization.TimeSpanStyles -> Decoder<TimeSpan voption>
+
     val map<'TValue> : Decoder<'TValue> -> Decoder<Map<string, 'TValue> voption>
     val dict<'TValue> : Decoder<'TValue> -> Decoder<System.Collections.Generic.Dictionary<string, 'TValue> voption>
 

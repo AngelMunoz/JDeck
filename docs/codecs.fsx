@@ -1,4 +1,13 @@
 (**
+---
+title: Codecs and Serialization
+category: JSON
+categoryindex: 1
+index: 3
+---
+*)
+
+(**
 # Codecs and Serialization
 
 > ***Note:*** Please refer to the [Encoding] and [Decoding] guides for more information on the encoding and decoding process.
@@ -11,7 +20,7 @@ While We could provide an interface somewhat like:
 
 (***hide***)
 
-#r "../JDeck/bin/Release/netstandard2.0/JDeck.dll"
+#r "../src/JDeck.Json/bin/Release/net10.0/JDeck.dll"
 
 open System
 open System.Text.Json

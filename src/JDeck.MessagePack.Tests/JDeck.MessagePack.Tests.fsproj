@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <GenerateProgramFile>false</GenerateProgramFile>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="RequiredTests.fs" />
+    <Compile Include="OptionalTests.fs" />
+    <Compile Include="DecodeTests.fs" />
+    <Compile Include="AutoTests.fs" />
+    <Compile Include="DecodeBuilderTests.fs" />
+    <Compile Include="EncodingAndSerializationTests.fs" />
+    <Compile Include="InteropTests.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1"/>
+    <PackageReference Include="MSTest.TestAdapter" Version="3.9.3"/>
+    <PackageReference Include="MSTest.TestFramework" Version="3.9.3"/>
+    <PackageReference Include="coverlet.collector" Version="6.0.4"/>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\JDeck.MessagePack\JDeck.MessagePack.fsproj" />
+  </ItemGroup>
+
+</Project>

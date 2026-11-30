@@ -19,11 +19,13 @@ type private JDeckConverter<'T>
 
   override _.CanConvert(typeToConvert: Type) = typeToConvert = typeof<'T>
 
-  override _.Read(reader: byref<Utf8JsonReader>, _: Type, options: JsonSerializerOptions) =
+  override _.Read
+    (reader: byref<Utf8JsonReader>, _: Type, options: JsonSerializerOptions)
+    =
     // Prefer a decoder created with the current options if available
     let activeDecoder =
       match decoderFactory with
-      | Some factory -> Some (factory options)
+      | Some factory -> Some(factory options)
       | None -> decoder
 
     match activeDecoder with
@@ -41,7 +43,7 @@ type private JDeckConverter<'T>
     // Prefer an encoder created with the current options if available
     let activeEncoder =
       match encoderFactory with
-      | Some factory -> Some (factory options)
+      | Some factory -> Some(factory options)
       | None -> encoder
 
     match activeEncoder with
@@ -61,7 +63,8 @@ module Codec =
     (encoder: Encoder<'T>, decoder: Decoder<'T>)
     (options: JsonSerializerOptions)
     =
-    options.Converters.Insert(0,
+    options.Converters.Insert(
+      0,
       JDeckConverter<'T>(encoder = encoder, decoder = decoder)
     )
 
@@ -74,9 +77,11 @@ module Codec =
     (decoderFactory: JsonSerializerOptions -> Decoder<'T>)
     (options: JsonSerializerOptions)
     =
-    options.Converters.Insert(0,
+    options.Converters.Insert(
+      0,
       JDeckConverter<'T>(decoderFactory = decoderFactory)
     )
+
     options
 
   /// Registers an encoder factory that receives the active JsonSerializerOptions.
@@ -85,9 +90,11 @@ module Codec =
     (encoderFactory: JsonSerializerOptions -> Encoder<'T>)
     (options: JsonSerializerOptions)
     =
-    options.Converters.Insert(0,
+    options.Converters.Insert(
+      0,
       JDeckConverter<'T>(encoderFactory = encoderFactory)
     )
+
     options
 
   /// Registers both an encoder and a decoder that depend on the active options.
@@ -98,10 +105,12 @@ module Codec =
     )
     (options: JsonSerializerOptions)
     =
-    options.Converters.Insert(0,
+    options.Converters.Insert(
+      0,
       JDeckConverter<'T>(
         encoderFactory = encoderFactory,
         decoderFactory = decoderFactory
       )
     )
+
     options

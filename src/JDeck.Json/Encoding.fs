@@ -5,13 +5,13 @@ open System.Collections.Generic
 open System.Text.Json.Nodes
 
 type Encoder<'T> = 'T -> JsonNode
-type MapEntryEncoder<'Key, 'Value> = 'Key * 'Value -> string  * JsonNode
+type MapEntryEncoder<'Key, 'Value> = 'Key * 'Value -> string * JsonNode
 
 [<AutoOpen>]
 module Encoding =
 
   module Encode =
-    let inline Null(): JsonNode = null
+    let inline Null () : JsonNode = null
 
     let inline string (value: string) = JsonValue.Create(value) :> JsonNode
 
@@ -53,21 +53,51 @@ module Encoding =
       JsonValue.Create(value.ToString()) :> JsonNode
 
     let inline dateTimeExact (format: string) (value: DateTime) =
-      JsonValue.Create(value.ToString(format, System.Globalization.CultureInfo.InvariantCulture)) :> JsonNode
+      JsonValue.Create(
+        value.ToString(
+          format,
+          System.Globalization.CultureInfo.InvariantCulture
+        )
+      )
+      :> JsonNode
 
     let inline dateTimeOffsetExact (format: string) (value: DateTimeOffset) =
-      JsonValue.Create(value.ToString(format, System.Globalization.CultureInfo.InvariantCulture)) :> JsonNode
+      JsonValue.Create(
+        value.ToString(
+          format,
+          System.Globalization.CultureInfo.InvariantCulture
+        )
+      )
+      :> JsonNode
 
     let inline timeSpanExact (format: string) (value: TimeSpan) =
-      JsonValue.Create(value.ToString(format, System.Globalization.CultureInfo.InvariantCulture)) :> JsonNode
+      JsonValue.Create(
+        value.ToString(
+          format,
+          System.Globalization.CultureInfo.InvariantCulture
+        )
+      )
+      :> JsonNode
 
-    let inline dateTimeExactWith (format: string) (provider: IFormatProvider) (value: DateTime) =
+    let inline dateTimeExactWith
+      (format: string)
+      (provider: IFormatProvider)
+      (value: DateTime)
+      =
       JsonValue.Create(value.ToString(format, provider)) :> JsonNode
 
-    let inline dateTimeOffsetExactWith (format: string) (provider: IFormatProvider) (value: DateTimeOffset) =
+    let inline dateTimeOffsetExactWith
+      (format: string)
+      (provider: IFormatProvider)
+      (value: DateTimeOffset)
+      =
       JsonValue.Create(value.ToString(format, provider)) :> JsonNode
 
-    let inline timeSpanExactWith (format: string) (provider: IFormatProvider) (value: TimeSpan) =
+    let inline timeSpanExactWith
+      (format: string)
+      (provider: IFormatProvider)
+      (value: TimeSpan)
+      =
       JsonValue.Create(value.ToString(format, provider)) :> JsonNode
 
     let inline property
@@ -89,11 +119,11 @@ module Encoding =
       jsonArray :> JsonNode
 
     let inline map<'Key, 'Value>
-      (values: IDictionary<'Key, 'Value>, encoder: MapEntryEncoder<'Key, 'Value>)
-      =
+      (values: IDictionary<'Key, 'Value>, encoder: MapEntryEncoder<'Key, 'Value>) =
       let obj = JsonObject()
+
       for KeyValue(key, value) in values do
-        let key, value = encoder (key, value)
+        let key, value = encoder(key, value)
         obj.Add(key, value)
 
       obj

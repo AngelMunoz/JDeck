@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-11-30
+
+### Changed
+
+- **Breaking:** **JDeck:** Dropped the `net8.0` and `net9.0` targets. The package now targets `netstandard2.0` and `net10.0`.
+- **JDeck:** Upgraded dependencies to the 10.x line: FSharp.Core 10.0.100, and System.Text.Json 10.0.0 for the `netstandard2.0` target.
+
 ## [1.1.0] - 2026-01-31
 
 ### Added

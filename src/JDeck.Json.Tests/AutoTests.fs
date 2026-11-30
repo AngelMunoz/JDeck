@@ -888,7 +888,7 @@ type AutoTests() =
       Assert.AreEqual<int>(0, importMap.imports.Count)
       Assert.AreEqual<int>(0, importMap.scopes.Count)
       Assert.AreEqual<int>(0, importMap.integrity.Count)
-      
+
       // Verify that when casting maps to obj, they are not null
       Assert.IsNotNull(importMap.imports :> obj)
       Assert.IsNotNull(importMap.scopes :> obj)

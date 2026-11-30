@@ -5,15 +5,13 @@ on:
     branches:
       - main
     paths:
-      - JDeck/**
-      - JDeck.Tests/**
+      - src/**
       - Directory.Build.props
       - global.json
   pull_request:
     branches: [main]
     paths:
-      - JDeck/**
-      - JDeck.Tests/**
+      - src/**
       - Directory.Build.props
       - global.json
 

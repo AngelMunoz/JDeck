@@ -71,6 +71,15 @@ match result with
 | Error err -> printfn $"Error: %A{err}"
 ```
 
+## Other Formats
+
+The same decoder, encoder, and codec API also ships for two more formats:
+
+- [JDeck.Xml](xml/index.html) over XmlEssentials for XML payloads
+- [JDeck.MessagePack](msgpack/index.html) over Nerdbank.MessagePack for MessagePack payloads
+
+Each format keeps its own package, changelog, and docs under its folder.
+
 ## Acknowledgements
 
 Nothing is done in the void, in this case I'd like to thank the following libraries for their inspiration and ideas:

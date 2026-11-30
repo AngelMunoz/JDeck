@@ -6,7 +6,9 @@ on:
     branches:
       - main
     paths:
-      - JDeck/**
+      - src/JDeck.Json/**
+      - src/JDeck.Xml/**
+      - src/JDeck.MessagePack/**
       - docs/**
       - .github/workflows/docs.yml
 

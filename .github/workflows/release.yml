@@ -1,53 +1,205 @@
 name: Create Release
 
+# A release is cut per package from that package's CHANGELOG.md: move the
+# [Unreleased] entries into a dated version section, merge, and this
+# workflow publishes only the packages whose changelog changed. A manual
+# dispatch can publish one package or all three. Each package runs as its
+# own matrix leg in parallel; the legs share no state.
+# Publishing to NuGet uses trusted publishing (OIDC), so no long-lived
+# NuGet API key is stored in the repository. The only secret is NUGET_USER,
+# which holds the nuget.org profile name, not an email address.
 on:
   workflow_dispatch:
+    inputs:
+      package:
+        description: Package to release
+        type: choice
+        required: true
+        default: all
+        options:
+          - all
+          - JDeck
+          - JDeck.Xml
+          - JDeck.MessagePack
+  push:
+    branches:
+      - main
+    paths:
+      - src/JDeck.Json/CHANGELOG.md
+      - src/JDeck.Xml/CHANGELOG.md
+      - src/JDeck.MessagePack/CHANGELOG.md
 
 jobs:
-  create-release:
+  detect:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    outputs:
+      packages: ${{ steps.detect.outputs.packages }}
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
-      - name: Extract Release Data
-        id: extract
+      - name: Detect packages to release
+        id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_PACKAGE: ${{ inputs.package }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
         run: |
-          VERSION_LINE=$(grep -n "^## \[[0-9]" CHANGELOG.md | head -n 1)
+          set -euo pipefail
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "$INPUT_PACKAGE" = "all" ]; then
+              echo 'packages=["JDeck","JDeck.Xml","JDeck.MessagePack"]' >> "$GITHUB_OUTPUT"
+            else
+              echo "packages=[\"$INPUT_PACKAGE\"]" >> "$GITHUB_OUTPUT"
+            fi
+            exit 0
+          fi
+
+          # Push path: one package per changelog file changed in the push.
+          # A zero before-SHA marks a new ref; fall back to the parent commit.
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            BEFORE=$(git rev-parse "$SHA^")
+          fi
+
+          packages=""
+          add_package() {
+            case ",$packages," in
+              *,\"$1\",*) ;;
+              *) packages="${packages:+$packages,}\"$1\"" ;;
+            esac
+          }
+
+          while IFS= read -r file; do
+            case "$file" in
+              src/JDeck.Json/CHANGELOG.md) add_package "JDeck" ;;
+              src/JDeck.Xml/CHANGELOG.md) add_package "JDeck.Xml" ;;
+              src/JDeck.MessagePack/CHANGELOG.md) add_package "JDeck.MessagePack" ;;
+            esac
+          done < <(git diff --name-only "$BEFORE" "$SHA")
+
+          echo "packages=[$packages]" >> "$GITHUB_OUTPUT"
+          echo "Detected packages: [$packages]"
+
+  release:
+    needs: detect
+    if: needs.detect.outputs.packages != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        package: ${{ fromJson(needs.detect.outputs.packages) }}
+    # One in-flight release per package; different packages run in parallel.
+    concurrency:
+      group: release-${{ matrix.package }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Resolve package paths
+        id: meta
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          set -euo pipefail
+
+          case "$PACKAGE" in
+            JDeck)
+              project="src/JDeck.Json/JDeck.Json.fsproj"
+              changelog="src/JDeck.Json/CHANGELOG.md"
+              ;;
+            JDeck.Xml)
+              project="src/JDeck.Xml/JDeck.Xml.fsproj"
+              changelog="src/JDeck.Xml/CHANGELOG.md"
+              ;;
+            JDeck.MessagePack)
+              project="src/JDeck.MessagePack/JDeck.MessagePack.fsproj"
+              changelog="src/JDeck.MessagePack/CHANGELOG.md"
+              ;;
+            *)
+              echo "Unknown package: $PACKAGE"
+              exit 1
+              ;;
+          esac
+
+          echo "project=$project" >> "$GITHUB_OUTPUT"
+          echo "changelog=$changelog" >> "$GITHUB_OUTPUT"
+
+      - name: Extract release data
+        id: extract
+        env:
+          CHANGELOG: ${{ steps.meta.outputs.changelog }}
+        run: |
+          set -euo pipefail
+
+          VERSION_LINE=$(grep -n "^## \[[0-9]" "$CHANGELOG" | head -n 1 || true)
 
           if [ -z "$VERSION_LINE" ]; then
-            echo "No version found in CHANGELOG.md"
+            echo "No released version found in $CHANGELOG. Move the [Unreleased] entries into a dated version section first."
             exit 1
           fi
 
           LINE_NUM=$(echo "$VERSION_LINE" | cut -d: -f1)
           VERSION=$(echo "$VERSION_LINE" | sed -E 's/.*## \[([^]]+)\].*/\1/')
 
-          echo "Found version: $VERSION at line $LINE_NUM"
-
-          NEXT_HEADER_LINE=$(tail -n +$((LINE_NUM + 1)) CHANGELOG.md | grep -n "^## \[" | head -n 1 | cut -d: -f1)
-
-          if [ -z "$NEXT_HEADER_LINE" ]; then
-            BODY=$(tail -n +$((LINE_NUM + 1)) CHANGELOG.md)
-          else
-            BODY=$(tail -n +$((LINE_NUM + 1)) CHANGELOG.md | head -n $((NEXT_HEADER_LINE - 1)))
+          # A release section must be dated: ## [1.4.0] - 2026-11-20
+          if ! echo "$VERSION_LINE" | grep -qE '\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$'; then
+            echo "The $VERSION section needs a date: ## [$VERSION] - YYYY-MM-DD"
+            exit 1
           fi
 
-          echo "$BODY" > RELEASE_NOTES.md
+          if ! echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "The version '$VERSION' is not a semantic version"
+            exit 1
+          fi
 
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Found version: $VERSION at line $LINE_NUM"
 
-      - name: Check if Tag Exists
-        id: check_tag
-        run: |
-          if git rev-parse "v${{ steps.extract.outputs.version }}" >/dev/null 2>&1; then
-            echo "Tag v${{ steps.extract.outputs.version }} already exists."
-            echo "exists=true" >> $GITHUB_OUTPUT
+          NEXT_HEADER_LINE=$(tail -n +$((LINE_NUM + 1)) "$CHANGELOG" | grep -n "^## \[" | head -n 1 | cut -d: -f1 || true)
+
+          if [ -z "$NEXT_HEADER_LINE" ]; then
+            BODY=$(tail -n +$((LINE_NUM + 1)) "$CHANGELOG")
           else
-            echo "exists=false" >> $GITHUB_OUTPUT
+            BODY=$(tail -n +$((LINE_NUM + 1)) "$CHANGELOG" | head -n $((NEXT_HEADER_LINE - 1)))
+          fi
+
+          printf '%s\n' "$BODY" > RELEASE_NOTES.md
+
+          # An empty section would publish a release with no notes.
+          if ! grep -q '[^[:space:]]' RELEASE_NOTES.md; then
+            echo "The $VERSION section of $CHANGELOG is empty; refusing to publish an empty release."
+            exit 1
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+          if echo "$VERSION" | grep -qiE '(alpha|beta|rc)'; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Tags read {Package}-v{version}. The check also accepts the legacy
+      # bare v{version} tags, so JDeck 1.1.0 and older never republish.
+      - name: Check if tag exists
+        id: check_tag
+        env:
+          PACKAGE: ${{ matrix.package }}
+          VERSION: ${{ steps.extract.outputs.version }}
+        run: |
+          if git rev-parse "$PACKAGE-v$VERSION" >/dev/null 2>&1 || git rev-parse "v$VERSION" >/dev/null 2>&1; then
+            echo "Tag for $PACKAGE $VERSION already exists."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Setup .NET
@@ -56,37 +208,63 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Install dotnet tools
-        if: steps.check_tag.outputs.exists == 'false'
-        run: dotnet tool restore
-
       - name: Restore dependencies
         if: steps.check_tag.outputs.exists == 'false'
-        run: dotnet restore
+        run: dotnet restore JDeck.sln
 
-      - name: Run Tests
+      - name: Run tests
         if: steps.check_tag.outputs.exists == 'false'
-        run: dotnet test --configuration Release --no-restore
+        run: dotnet test JDeck.sln --configuration Release --no-restore
 
       - name: Build
         if: steps.check_tag.outputs.exists == 'false'
-        run: dotnet build --configuration Release --no-restore
+        run: dotnet build JDeck.sln --configuration Release --no-restore
 
+      # Ionide.KeepAChangelog.Tasks derives the package version from the
+      # package changelog at pack time, so the packed file must carry the
+      # version this run extracted from the same file.
       - name: Pack
         if: steps.check_tag.outputs.exists == 'false'
-        run: dotnet pack --configuration Release --no-build --output nupkgs
+        env:
+          PROJECT: ${{ steps.meta.outputs.project }}
+          PACKAGE: ${{ matrix.package }}
+          VERSION: ${{ steps.extract.outputs.version }}
+        run: |
+          set -euo pipefail
+          dotnet pack "$PROJECT" --configuration Release --no-build --output nupkgs
+
+          if [ ! -f "nupkgs/$PACKAGE.$VERSION.nupkg" ]; then
+            echo "Expected nupkgs/$PACKAGE.$VERSION.nupkg; found:"
+            ls nupkgs || true
+            exit 1
+          fi
+
+      - name: NuGet login (trusted publishing)
+        if: steps.check_tag.outputs.exists == 'false'
+        uses: NuGet/login@v1
+        id: nuget_login
+        with:
+          user: ${{ secrets.NUGET_USER }}
 
       - name: Publish to NuGet
         if: steps.check_tag.outputs.exists == 'false'
-        run: dotnet nuget push "nupkgs/*.nupkg" --api-key ${{ secrets.NUGET_DEPLOY_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+        env:
+          PACKAGE: ${{ matrix.package }}
+          VERSION: ${{ steps.extract.outputs.version }}
+        run: |
+          dotnet nuget push "nupkgs/$PACKAGE.$VERSION.nupkg" \
+            --api-key ${{ steps.nuget_login.outputs.NUGET_API_KEY }} \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
 
-      - name: Create Release
+      - name: Create release
         if: steps.check_tag.outputs.exists == 'false'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.extract.outputs.version }}
-          name: v${{ steps.extract.outputs.version }}
+          tag_name: ${{ matrix.package }}-v${{ steps.extract.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ matrix.package }} v${{ steps.extract.outputs.version }}
           body_path: RELEASE_NOTES.md
           draft: false
-          prerelease: ${{ contains(steps.extract.outputs.version, '-rc') || contains(steps.extract.outputs.version, '-beta') || contains(steps.extract.outputs.version, '-alpha') }}
+          prerelease: ${{ steps.extract.outputs.prerelease == 'true' }}
           files: nupkgs/*.nupkg

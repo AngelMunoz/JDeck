@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <PackageId>JDeck.MessagePack</PackageId>
+    <ChangelogFile>$(MSBuildProjectDirectory)\CHANGELOG.md</ChangelogFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Library.fsi" />
+    <Compile Include="Library.fs" />
+    <Compile Include="Encoding.fsi" />
+    <Compile Include="Encoding.fs" />
+    <Compile Include="Serialization.fsi" />
+    <Compile Include="Serialization.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Nerdbank.MessagePack" Version="1.4.104" />
+    <PackageReference Update="FSharp.Core" Version="10.0.100" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Ionide.KeepAChangelog.Tasks" Version="0.3.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

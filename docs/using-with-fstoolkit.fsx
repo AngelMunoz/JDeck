@@ -1,4 +1,13 @@
 ﻿(**
+---
+title: Using with FsToolkit.ErrorHandling
+category: JSON
+categoryindex: 1
+index: 4
+---
+*)
+
+(**
 # Using with FsToolkit.ErrorHandling
 
 One of the most popular libraries for workflows in F# is [FsToolkit.ErrorHandling], this library provides several computation expressions to handle errors in a functional way.
@@ -12,8 +21,8 @@ If you're already using FsToolkit in your codebase we recommend using the `resul
 
 (***hide***)
 
-#r "../JDeck/bin/Release/netstandard2.0/JDeck.dll"
-#r "nuget:FsToolkit.ErrorHandling"
+#r "../src/JDeck.Json/bin/Release/net10.0/JDeck.dll"
+#r "nuget: FsToolkit.ErrorHandling, 5.2.0"
 
 open System
 open System.IO
@@ -90,7 +99,7 @@ let emailRules (index: int, value: string) (el: JsonElement) = result {
     |> Result.requireTrue $"Element at {index} - must contain @"
     |> Result.mapError(fun msg -> DecodeError.ofIndexed(el.Clone(), index, msg))
 
-  and! _ =
+  let! _ =
     value.Contains(".")
     |> Result.requireTrue $"Element at {index} - must contain ."
     |> Result.mapError(fun msg -> DecodeError.ofIndexed(el.Clone(), index, msg))

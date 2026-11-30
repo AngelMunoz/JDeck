@@ -1,4 +1,13 @@
 (**
+---
+title: Encoding Guide
+category: JSON
+categoryindex: 1
+index: 2
+---
+*)
+
+(**
 # Encoding Guide
 
 While encoding is not really a big concern for <abbr title="System.Text.JSON">STJ</abbr> there's still types that are not supported out of the box.
@@ -11,7 +20,7 @@ An Encoder is defined as:
 *)
 
 (***hide***)
-#r "../JDeck/bin/Release/netstandard2.0/JDeck.dll"
+#r "../src/JDeck.Json/bin/Release/net10.0/JDeck.dll"
 
 open System
 open JDeck

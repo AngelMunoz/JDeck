@@ -642,7 +642,14 @@ module Decode =
       shell
         JsonValueKind.String
         (fun element ->
-          match DateTime.TryParseExact(element.GetString(), format, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None) with
+          match
+            DateTime.TryParseExact(
+              element.GetString(),
+              format,
+              System.Globalization.CultureInfo.InvariantCulture,
+              System.Globalization.DateTimeStyles.None
+            )
+          with
           | true, value -> Ok value
           | _ ->
             DecodeError.ofError(
@@ -656,7 +663,14 @@ module Decode =
       shell
         JsonValueKind.String
         (fun element ->
-          match DateTimeOffset.TryParseExact(element.GetString(), format, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None) with
+          match
+            DateTimeOffset.TryParseExact(
+              element.GetString(),
+              format,
+              System.Globalization.CultureInfo.InvariantCulture,
+              System.Globalization.DateTimeStyles.None
+            )
+          with
           | true, value -> Ok value
           | _ ->
             DecodeError.ofError(
@@ -670,7 +684,13 @@ module Decode =
       shell
         JsonValueKind.String
         (fun element ->
-          match TimeSpan.TryParseExact(element.GetString(), format, System.Globalization.CultureInfo.InvariantCulture) with
+          match
+            TimeSpan.TryParseExact(
+              element.GetString(),
+              format,
+              System.Globalization.CultureInfo.InvariantCulture
+            )
+          with
           | true, value -> Ok value
           | _ ->
             DecodeError.ofError(
@@ -680,11 +700,22 @@ module Decode =
             |> Error
         )
 
-    let dateTimeExactWith (format: string) (provider: IFormatProvider) (style: System.Globalization.DateTimeStyles) =
+    let dateTimeExactWith
+      (format: string)
+      (provider: IFormatProvider)
+      (style: System.Globalization.DateTimeStyles)
+      =
       shell
         JsonValueKind.String
         (fun element ->
-          match DateTime.TryParseExact(element.GetString(), format, provider, style) with
+          match
+            DateTime.TryParseExact(
+              element.GetString(),
+              format,
+              provider,
+              style
+            )
+          with
           | true, value -> Ok value
           | _ ->
             DecodeError.ofError(
@@ -694,11 +725,22 @@ module Decode =
             |> Error
         )
 
-    let dateTimeOffsetExactWith (format: string) (provider: IFormatProvider) (style: System.Globalization.DateTimeStyles) =
+    let dateTimeOffsetExactWith
+      (format: string)
+      (provider: IFormatProvider)
+      (style: System.Globalization.DateTimeStyles)
+      =
       shell
         JsonValueKind.String
         (fun element ->
-          match DateTimeOffset.TryParseExact(element.GetString(), format, provider, style) with
+          match
+            DateTimeOffset.TryParseExact(
+              element.GetString(),
+              format,
+              provider,
+              style
+            )
+          with
           | true, value -> Ok value
           | _ ->
             DecodeError.ofError(
@@ -708,11 +750,22 @@ module Decode =
             |> Error
         )
 
-    let timeSpanExactWith (format: string) (provider: IFormatProvider) (style: System.Globalization.TimeSpanStyles) =
+    let timeSpanExactWith
+      (format: string)
+      (provider: IFormatProvider)
+      (style: System.Globalization.TimeSpanStyles)
+      =
       shell
         JsonValueKind.String
         (fun element ->
-          match TimeSpan.TryParseExact(element.GetString(), format, provider, style) with
+          match
+            TimeSpan.TryParseExact(
+              element.GetString(),
+              format,
+              provider,
+              style
+            )
+          with
           | true, value -> Ok value
           | _ ->
             DecodeError.ofError(
@@ -1141,7 +1194,14 @@ module Decode =
       shell
         JsonValueKind.String
         (fun element ->
-          match DateTime.TryParseExact(element.GetString(), format, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None) with
+          match
+            DateTime.TryParseExact(
+              element.GetString(),
+              format,
+              System.Globalization.CultureInfo.InvariantCulture,
+              System.Globalization.DateTimeStyles.None
+            )
+          with
           | true, value -> Ok value
           | _ ->
             DecodeError.ofError(
@@ -1155,7 +1215,14 @@ module Decode =
       shell
         JsonValueKind.String
         (fun element ->
-          match DateTimeOffset.TryParseExact(element.GetString(), format, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None) with
+          match
+            DateTimeOffset.TryParseExact(
+              element.GetString(),
+              format,
+              System.Globalization.CultureInfo.InvariantCulture,
+              System.Globalization.DateTimeStyles.None
+            )
+          with
           | true, value -> Ok value
           | _ ->
             DecodeError.ofError(
@@ -1169,7 +1236,13 @@ module Decode =
       shell
         JsonValueKind.String
         (fun element ->
-          match TimeSpan.TryParseExact(element.GetString(), format, System.Globalization.CultureInfo.InvariantCulture) with
+          match
+            TimeSpan.TryParseExact(
+              element.GetString(),
+              format,
+              System.Globalization.CultureInfo.InvariantCulture
+            )
+          with
           | true, value -> Ok value
           | _ ->
             DecodeError.ofError(
@@ -1179,11 +1252,22 @@ module Decode =
             |> Error
         )
 
-    let dateTimeExactWith (format: string) (provider: IFormatProvider) (style: System.Globalization.DateTimeStyles) =
+    let dateTimeExactWith
+      (format: string)
+      (provider: IFormatProvider)
+      (style: System.Globalization.DateTimeStyles)
+      =
       shell
         JsonValueKind.String
         (fun element ->
-          match DateTime.TryParseExact(element.GetString(), format, provider, style) with
+          match
+            DateTime.TryParseExact(
+              element.GetString(),
+              format,
+              provider,
+              style
+            )
+          with
           | true, value -> Ok value
           | _ ->
             DecodeError.ofError(
@@ -1193,11 +1277,22 @@ module Decode =
             |> Error
         )
 
-    let dateTimeOffsetExactWith (format: string) (provider: IFormatProvider) (style: System.Globalization.DateTimeStyles) =
+    let dateTimeOffsetExactWith
+      (format: string)
+      (provider: IFormatProvider)
+      (style: System.Globalization.DateTimeStyles)
+      =
       shell
         JsonValueKind.String
         (fun element ->
-          match DateTimeOffset.TryParseExact(element.GetString(), format, provider, style) with
+          match
+            DateTimeOffset.TryParseExact(
+              element.GetString(),
+              format,
+              provider,
+              style
+            )
+          with
           | true, value -> Ok value
           | _ ->
             DecodeError.ofError(
@@ -1207,11 +1302,22 @@ module Decode =
             |> Error
         )
 
-    let timeSpanExactWith (format: string) (provider: IFormatProvider) (style: System.Globalization.TimeSpanStyles) =
+    let timeSpanExactWith
+      (format: string)
+      (provider: IFormatProvider)
+      (style: System.Globalization.TimeSpanStyles)
+      =
       shell
         JsonValueKind.String
         (fun element ->
-          match TimeSpan.TryParseExact(element.GetString(), format, provider, style) with
+          match
+            TimeSpan.TryParseExact(
+              element.GetString(),
+              format,
+              provider,
+              style
+            )
+          with
           | true, value -> Ok value
           | _ ->
             DecodeError.ofError(
@@ -1626,7 +1732,14 @@ module Decode =
       shell
         JsonValueKind.String
         (fun element ->
-          match DateTime.TryParseExact(element.GetString(), format, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None) with
+          match
+            DateTime.TryParseExact(
+              element.GetString(),
+              format,
+              System.Globalization.CultureInfo.InvariantCulture,
+              System.Globalization.DateTimeStyles.None
+            )
+          with
           | true, value -> Ok value
           | _ ->
             DecodeError.ofError(
@@ -1640,7 +1753,14 @@ module Decode =
       shell
         JsonValueKind.String
         (fun element ->
-          match DateTimeOffset.TryParseExact(element.GetString(), format, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None) with
+          match
+            DateTimeOffset.TryParseExact(
+              element.GetString(),
+              format,
+              System.Globalization.CultureInfo.InvariantCulture,
+              System.Globalization.DateTimeStyles.None
+            )
+          with
           | true, value -> Ok value
           | _ ->
             DecodeError.ofError(
@@ -1654,7 +1774,13 @@ module Decode =
       shell
         JsonValueKind.String
         (fun element ->
-          match TimeSpan.TryParseExact(element.GetString(), format, System.Globalization.CultureInfo.InvariantCulture) with
+          match
+            TimeSpan.TryParseExact(
+              element.GetString(),
+              format,
+              System.Globalization.CultureInfo.InvariantCulture
+            )
+          with
           | true, value -> Ok value
           | _ ->
             DecodeError.ofError(
@@ -1664,11 +1790,22 @@ module Decode =
             |> Error
         )
 
-    let dateTimeExactWith (format: string) (provider: IFormatProvider) (style: System.Globalization.DateTimeStyles) =
+    let dateTimeExactWith
+      (format: string)
+      (provider: IFormatProvider)
+      (style: System.Globalization.DateTimeStyles)
+      =
       shell
         JsonValueKind.String
         (fun element ->
-          match DateTime.TryParseExact(element.GetString(), format, provider, style) with
+          match
+            DateTime.TryParseExact(
+              element.GetString(),
+              format,
+              provider,
+              style
+            )
+          with
           | true, value -> Ok value
           | _ ->
             DecodeError.ofError(
@@ -1678,11 +1815,22 @@ module Decode =
             |> Error
         )
 
-    let dateTimeOffsetExactWith (format: string) (provider: IFormatProvider) (style: System.Globalization.DateTimeStyles) =
+    let dateTimeOffsetExactWith
+      (format: string)
+      (provider: IFormatProvider)
+      (style: System.Globalization.DateTimeStyles)
+      =
       shell
         JsonValueKind.String
         (fun element ->
-          match DateTimeOffset.TryParseExact(element.GetString(), format, provider, style) with
+          match
+            DateTimeOffset.TryParseExact(
+              element.GetString(),
+              format,
+              provider,
+              style
+            )
+          with
           | true, value -> Ok value
           | _ ->
             DecodeError.ofError(
@@ -1692,11 +1840,22 @@ module Decode =
             |> Error
         )
 
-    let timeSpanExactWith (format: string) (provider: IFormatProvider) (style: System.Globalization.TimeSpanStyles) =
+    let timeSpanExactWith
+      (format: string)
+      (provider: IFormatProvider)
+      (style: System.Globalization.TimeSpanStyles)
+      =
       shell
         JsonValueKind.String
         (fun element ->
-          match TimeSpan.TryParseExact(element.GetString(), format, provider, style) with
+          match
+            TimeSpan.TryParseExact(
+              element.GetString(),
+              format,
+              provider,
+              style
+            )
+          with
           | true, value -> Ok value
           | _ ->
             DecodeError.ofError(
@@ -1733,7 +1892,8 @@ module Decode =
       static member inline seq(name: string, decoder: Decoder<_>) =
         fun (element: JsonElement) ->
           match element.TryGetProperty name with
-          | true, el -> Decode.sequence (fun _ -> decoder) el |> Result.map ValueSome
+          | true, el ->
+            Decode.sequence (fun _ -> decoder) el |> Result.map ValueSome
           | false, _ -> Ok ValueNone
 
       static member inline seq(name: string, decoder: CollectErrorsDecoder<_>) =

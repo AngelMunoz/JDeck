@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <IsPackable>false</IsPackable>
     <GenerateProgramFile>false</GenerateProgramFile>
     <IsTestProject>true</IsTestProject>
@@ -14,20 +14,19 @@
     <Compile Include="AutoTests.fs" />
     <Compile Include="DecodeBuilderTests.fs" />
     <Compile Include="EncodingAndSerializationTests.fs" />
-    <Compile Include="MixedArrayEncodingTests.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1"/>
-    <PackageReference Include="MSTest.TestAdapter" Version="3.9.3"/>
-    <PackageReference Include="MSTest.TestFramework" Version="3.9.3"/>
-    <PackageReference Include="coverlet.collector" Version="6.0.4"/>
-    <PackageReference Include="FsToolkit.ErrorHandling" Version="5.0.0"/>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="MSTest.TestAdapter" Version="3.9.3" />
+    <PackageReference Include="MSTest.TestFramework" Version="3.9.3" />
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="XmlEssentials" Version="1.0.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\JDeck\JDeck.fsproj" />
+    <ProjectReference Include="..\JDeck.Xml\JDeck.Xml.fsproj" />
   </ItemGroup>
 
 </Project>
